@@ -6,9 +6,15 @@ from sciml.implementations.losses import Supervised
 from sciml.implementations.samplers import FixedPoints
 
 # -------------------------------------------------------------------------------- #
-def test_boundary_values_and_derivatives():
-    boundary = FixedPoints({"x": [0, 1], "u_bc": [1, 2]}, dtype=torch.float64)
+@pytest.mark.parametrize("positional", [False, True])
+def test_boundary_values_and_derivatives(positional):
+    points = {"x": [0, 1], "u_bc": [1, 2]}
+    if positional:
+        boundary = FixedPoints(points, "cpu", torch.float64)
+    else:
+        boundary = FixedPoints(points, device="cpu", dtype=torch.float64)
     context = boundary.next()
+    assert context["x"].device.type == "cpu"
     context.requires_grad("x")
     context["u"] = 1 + context["x"].square()
 

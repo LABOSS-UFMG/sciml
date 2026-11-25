@@ -115,7 +115,7 @@ def test_progress_saves_history_at_end_of_fit(tmp_path):
     lines = (tmp_path / "s_log.csv").read_text().splitlines()
     assert len(lines) == 1 + 3   # header + one row per iteration
 
-def test_periodic_and_final_checkpoints_across_fit_calls(tmp_path):
+def test_initial_periodic_and_final_checkpoints_across_fit_calls(tmp_path):
     model = LinearModel()
     objective = Objective("obj", ConstantSampler(), [SquaredLoss(name="loss", weight=1.0)])
     strategies = [
@@ -128,9 +128,9 @@ def test_periodic_and_final_checkpoints_across_fit_calls(tmp_path):
     with patch.object(checkpoint, "save", wraps=checkpoint.save) as save:
         trainer.fit(3)
         trainer.fit(1)
-        assert [call.args[0] for call in save.call_args_list] == [2, 3, 4]
+        assert [call.args[0] for call in save.call_args_list] == [1, 2, 3, 4]
 
-    for iteration in (2, 3, 4):
+    for iteration in (1, 2, 3, 4):
         assert checkpoint.load(iteration)["iteration"] == iteration
         for strategy in strategies:
             state = strategy.optimizer.state[model.network.weight]
@@ -147,7 +147,7 @@ def test_validation_after_optimization_and_at_end_of_fit(tmp_path):
     loss = SquaredLoss(name="mse", weight=1.0)
     training = Objective("train", FixedPoints({"x": [1]}), [loss])
     validation = [Objective("held_out", FixedPoints({"x": [2]}), [loss])]
-    trainer = Trainer(model, [training], [strategy], progress=Progress([strategy], path=tmp_path, filename="run.csv"),
+    trainer = Trainer(model, [training], [strategy], progress=Progress([strategy], path=tmp_path, suffix="run"),
                       validation=validation, validation_interval=2)
     # Two seconds in strategy.step and five in the loop per iteration.
     # The second fit starts after an idle gap.
@@ -158,7 +158,7 @@ def test_validation_after_optimization_and_at_end_of_fit(tmp_path):
 
     with (tmp_path / "validation_run.csv").open() as file:
         rows = list(csv.DictReader(file))
-    assert [int(row["iteration"]) for row in rows] == [2, 3, 4]
+    assert [int(row["iteration"]) for row in rows] == [1, 2, 3, 4]
     with (tmp_path / "sgd_run.csv").open() as file:
         training_rows = list(csv.DictReader(file))
     assert set(rows[0]) == {"iteration", "held_out.mse"}

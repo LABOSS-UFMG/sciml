@@ -49,7 +49,7 @@ def test_log_writes_header_once_and_skips_inactive_strategy(tmp_path):
     objective = Objective(name="obj", sampler=ConstantSampler(), losses=[SquaredLoss(name="l", weight=1.0)])
     strategy_a, strategy_b = _make_strategies(model, ["a", "b"])
 
-    progress = Progress([strategy_a, strategy_b], path=tmp_path, filename="history.csv")
+    progress = Progress([strategy_a, strategy_b], path=tmp_path, suffix="history")
 
     for iteration in range(1, 4):
         steps = [strategy_a.step(iteration, model, [objective])]   # "b" never runs

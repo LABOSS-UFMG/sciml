@@ -142,7 +142,8 @@ class Trainer():
                         self.progress is not None and
                         self.validation and
                         (
-                            self.iteration % self.validation_interval == 0
+                            self.iteration == 1
+                            or self.iteration % self.validation_interval == 0
                             or iteration == num_iterations - 1
                         )
                     ):
@@ -161,7 +162,8 @@ class Trainer():
                 # ---------------------------------------------------------------- #
                 # Save periodic and final checkpoints after all strategies finish
                 if self.checkpoint is not None and (
-                        self.iteration % self.checkpoint_interval == 0
+                        self.iteration == 1
+                        or self.iteration % self.checkpoint_interval == 0
                         or iteration == num_iterations - 1
                     ):
                     self.checkpoint.save(self.iteration)

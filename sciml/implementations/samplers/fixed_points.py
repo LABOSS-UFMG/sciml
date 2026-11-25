@@ -25,7 +25,6 @@ class FixedPoints(SamplerBase):
     def __init__(
             self,
             points: Mapping[str, ArrayLike | torch.Tensor],
-            *,
             device: str = "cpu",
             dtype: torch.dtype = torch.float32,
         ) -> None:

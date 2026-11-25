@@ -37,7 +37,7 @@ class Progress():
             verbose: bool = False,
             interval: int = 100,
             path: str | Path | None = None,
-            filename: str = "log.csv",
+            suffix: str = "log",
         ) -> None:
         """
         Parameters
@@ -59,10 +59,10 @@ class Progress():
         # Store constructor arguments
         if type(interval) is not int or interval <= 0:
             raise ValueError("interval must be a positive integer.")
-        if not filename or Path(filename).name != filename:
-            raise ValueError("filename must be a filename without a directory.")
+        if not suffix or Path(suffix).name != suffix:
+            raise ValueError("suffix must be a name without a directory.")
         self.path = Path(path) if path is not None else None
-        self.filename = filename
+        self.suffix = suffix
         self._pending: dict[str, list[dict[str, int | float]]] = {}
         self.verbose = verbose
         self.interval = interval
@@ -223,7 +223,7 @@ class Progress():
         for name in list(self._pending):
             rows = self._pending[name]
             header = list(rows[0])
-            destination = self.path / f"{name}_{self.filename}"
+            destination = self.path / f"{name}_{self.suffix}.csv"
             # Replace each CSV only after its previous and new rows are ready.
             with TemporaryDirectory(dir=self.path) as directory:
                 temporary = Path(directory) / "history.csv"
